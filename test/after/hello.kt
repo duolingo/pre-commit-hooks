@@ -12,3 +12,8 @@ class Foo(val x: Int) {
 fun main() {
   println("Hello world")
 }
+
+fun pair() {
+  val [first, second] = Pair(1, 2)
+  println(first + second)
+}
