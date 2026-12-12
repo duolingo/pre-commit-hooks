@@ -218,7 +218,9 @@ const HOOKS: Record<HookName, Hook> = {
       }
     },
     include: /\.kts?$/,
-    runAfter: [HookName.Sed],
+    // Both rewrite build.gradle.kts files, so running them concurrently lets
+    // whichever finishes last discard the other's changes
+    runAfter: [HookName.Sed, HookName.GradleDependenciesSorter],
   },
   [HookName.PackerFmt]: {
     action: sources => run("/packer", "fmt", ...sources),
