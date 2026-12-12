@@ -1,6 +1,6 @@
 repos:
   - repo: .
-    rev: 1.16.4
+    rev: 1.16.5
     hooks:
       - id: duolingo
         exclude: test/
