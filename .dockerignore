@@ -1,6 +1,7 @@
 *
 !.clang-format
 !.editorconfig
+!audit_riv.py
 !entry.ts
 !eslint.config.mjs
 !ruff.toml
