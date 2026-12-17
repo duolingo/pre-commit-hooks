@@ -217,6 +217,8 @@ const HOOKS: Record<HookName, Hook> = {
         );
       }
     },
+    // Tools like DAGP buggily handle some code produced by ktfmt
+    exclude: /build\.gradle\.kts$/,
     include: /\.kts?$/,
     // Both rewrite build.gradle.kts files, so running them concurrently lets
     // whichever finishes last discard the other's changes
