@@ -47,6 +47,12 @@ This hook synchronizes AI coding rules from `.cursor/rules/` and `.code_review/`
 
 This ensures all AI coding assistants stay aware of the same rules and coding conventions.
 
+## Audit Rive Files Hook (`audit-riv`)
+
+This hook checks [Rive](https://rive.app/) `.riv` files for problems, printing each one with the offending file's path. It only reports problems and never modifies files. It currently checks for:
+
+- **Embedded fonts** - Embedded fonts duplicate font data in every Rive file that uses them, while referenced fonts can be shared across files. The hook scans each file for TrueType/OpenType font data, which is how Rive stores embedded fonts, and prints each embedded font's family. To fix a reported file, set each font's export option to Referenced in the Rive editor and re-export.
+
 ## Usage
 
 Repo maintainers can declare these hooks in `.pre-commit-config.yaml`:
@@ -65,6 +71,8 @@ Repo maintainers can declare these hooks in `.pre-commit-config.yaml`:
         - --scala-version=3 # Defaults to Scala 2.12
     # Sync AI rules hook (for repos with Cursor AI rules)
     - id: sync-ai-rules
+    # Rive file audit hook (for repos with .riv files)
+    - id: audit-riv
 ```
 
 Directories named `build` and `node_modules` are excluded by default - no need to declare them in the hook's `exclude` key.
