@@ -3,6 +3,7 @@
 !.editorconfig
 !entry.ts
 !eslint.config.mjs
+!rive_embedded_fonts.py
 !ruff.toml
 !svgo.config.js
 !sync_ai_rules

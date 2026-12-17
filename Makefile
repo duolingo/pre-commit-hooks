@@ -61,4 +61,6 @@ test:
 			&& cd .. \
 			&& find actual -type d -exec test -f {}/CACHEDIR.TAG \; -prune -exec rm -rf {} \; \
 			&& diff -r expected actual \
+			&& echo "Running rive-embedded-fonts hook tests..." \
+			&& PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/ python3 -m unittest discover -s /test/rive \
 			&& echo "All tests passed!"'

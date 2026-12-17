@@ -47,6 +47,12 @@ This hook synchronizes AI coding rules from `.cursor/rules/` and `.code_review/`
 
 This ensures all AI coding assistants stay aware of the same rules and coding conventions.
 
+## Rive Embedded Fonts Hook (`rive-embedded-fonts`)
+
+This hook fails when a [Rive](https://rive.app/) `.riv` file embeds a font instead of referencing it, printing each offending file's path and the embedded font's family. Embedded fonts duplicate font data in every Rive file that uses them, while referenced fonts can be shared across files.
+
+It reads each file's font asset records, and falls back to scanning for TrueType/OpenType font data when a file's records can't be read (e.g. a newer Rive format). It only reports problems and never modifies files. To fix a reported file, set each font's export option to Referenced in the Rive editor and re-export.
+
 ## Usage
 
 Repo maintainers can declare these hooks in `.pre-commit-config.yaml`:
@@ -65,6 +71,8 @@ Repo maintainers can declare these hooks in `.pre-commit-config.yaml`:
         - --scala-version=3 # Defaults to Scala 2.12
     # Sync AI rules hook (for repos with Cursor AI rules)
     - id: sync-ai-rules
+    # Rive embedded fonts hook (for repos with .riv files)
+    - id: rive-embedded-fonts
 ```
 
 Directories named `build` and `node_modules` are excluded by default - no need to declare them in the hook's `exclude` key.
