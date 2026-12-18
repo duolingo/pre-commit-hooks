@@ -5,9 +5,10 @@ This script uses a plugin architecture to parse rules and generate documentation
 
 import logging
 import os
-import subprocess
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
+
+import pathspec
 
 logger = logging.getLogger(__name__)
 
@@ -79,9 +80,26 @@ def _ensure_agents_skills_symlinks(project_root: str) -> None:
         "venv",
     }
 
+    # The .gitignore specs that apply to each visited directory, outermost first, as
+    # (directory that holds the .gitignore, spec) pairs
+    specs_by_dir: Dict[str, List[Tuple[str, pathspec.GitIgnoreSpec]]] = {}
+
     for dirpath, dirnames, _ in os.walk(project_root):
-        # Modify dirnames in-place to prevent os.walk from descending into them
-        dirnames[:] = [d for d in dirnames if d not in IGNORE_DIRS]
+        specs = list(specs_by_dir.pop(dirpath, []))
+        spec = _read_gitignore(dirpath)
+        if spec is not None:
+            specs.append((dirpath, spec))
+
+        # Modify dirnames in-place to prevent os.walk from descending into them. Git doesn't track
+        # anything in an ignored directory, so skip it. In large repos, ignored directories such as
+        # agent worktrees can hold most of the directories on disk
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in IGNORE_DIRS and not _is_ignored(os.path.join(dirpath, d), specs)
+        ]
+        for d in dirnames:
+            specs_by_dir[os.path.join(dirpath, d)] = specs
 
         agents_dir = os.path.join(dirpath, ".agents", "skills")
         if not os.path.isdir(agents_dir):
@@ -105,29 +123,32 @@ def _ensure_agents_skills_symlinks(project_root: str) -> None:
             logger.warning("Failed to create agents skills symlink at %s: %s", rel, e)
 
 
-_SOURCE_PREFIXES = (".cursor/", ".code_review/", ".agents/")
-
-
-def _has_relevant_staged_changes() -> bool:
-    """Check if any staged files (including deletions) touch source directories."""
+def _read_gitignore(directory: str):
+    """Parse the directory's .gitignore file, or return None if it has none."""
+    path = os.path.join(directory, ".gitignore")
     try:
-        result = subprocess.run(
-            ["git", "diff", "--cached", "--name-only"],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return True
+        with open(path, encoding="utf-8") as f:
+            return pathspec.GitIgnoreSpec.from_lines(f)
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeDecodeError) as e:
+        logger.warning("Failed to read %s: %s", path, e)
+        return None
 
-    return any(line.startswith(_SOURCE_PREFIXES) for line in result.stdout.splitlines())
+
+def _is_ignored(directory: str, specs: List[Tuple[str, pathspec.GitIgnoreSpec]]) -> bool:
+    """Check whether .gitignore rules exclude the directory."""
+    # As in Git, the .gitignore file that is closest to the directory takes precedence
+    for base, spec in reversed(specs):
+        rel = os.path.relpath(directory, base).replace(os.sep, "/")
+        include = spec.check_file(rel + "/").include
+        if include is not None:
+            return include
+    return False
 
 
 def main():
     """Main orchestration: load pipelines → parse → generate → update files."""
-    if not _has_relevant_staged_changes():
-        return
-
     # Setup
     project_root = str(Path.cwd())
     script_dir = os.path.dirname(os.path.abspath(__file__))

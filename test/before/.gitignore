@@ -1,0 +1,2 @@
+# Directories that Git ignores, such as agent worktrees, get no .claude/skills symlink
+ignored/

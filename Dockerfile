@@ -55,6 +55,7 @@ apk add --no-cache \
 pip3 install --break-system-packages \
   autoflake==1.7.8 \
   clang-format==20.1.8 \
+  pathspec==0.12.1 \
   ruff==0.15.10 \
   'PyYAML>=6.0'
 
