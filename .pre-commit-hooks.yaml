@@ -12,10 +12,12 @@
 
 - id: sync-ai-rules
   name: Sync AI Rules
-  entry: duolingo/pre-commit-hooks:1.16.5 sh -c "PYTHONPATH=/ python3 -m sync_ai_rules"
-  language: docker_image
+  # The script starts the container only for changed or deleted rule files. See the script for why
+  entry: ./sync-ai-rules.sh duolingo/pre-commit-hooks:1.16.5
+  language: script
   always_run: true
-  pass_filenames: false
+  files: &sync_ai_rules_files (^\.cursor/|^\.code_review/|(^|/)\.agents/)
+  require_serial: true
 
 # Nobody should ever use these hooks in production. They're just for testing PRs in
 # the duolingo/pre-commit-hooks repo more easily without having to tag and push
@@ -32,5 +34,5 @@
   name: Sync AI Rules (dev)
   entry: sh -c "PYTHONPATH=/ python3 -m sync_ai_rules"
   language: docker
-  always_run: true
+  files: *sync_ai_rules_files
   pass_filenames: false
