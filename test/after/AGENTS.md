@@ -30,6 +30,12 @@ When you decide to apply a rule, you MUST read the entire contents of the actual
 
 ### Root
 
+**No Frontmatter** → `@.cursor/rules/no-frontmatter.mdc`
+
+- **Description**: No description provided
+- **File scope**: All files
+- **Always apply**: false
+
 **Rule** → `@.cursor/rules/rule.mdc`
 
 - **Description**: Rule description
