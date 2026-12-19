@@ -85,9 +85,13 @@ class MDCParser(InputParser):
 
         try:
             frontmatter = yaml.safe_load(frontmatter_str)
-            return frontmatter, remaining_content
         except yaml.YAMLError:
             return None, content
+        # A leading "---" block that is plain text or a list (e.g. a horizontal
+        # rule) is not frontmatter.
+        if frontmatter is not None and not isinstance(frontmatter, dict):
+            return None, content
+        return frontmatter, remaining_content
 
     def _kebab_to_title_case(self, kebab_str: str) -> str:
         """Convert kebab-case filename to Title Case."""
